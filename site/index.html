@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nonceleste · contributions</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0; --accent: #0969da; --accent-hover: #f6f8fa;
+  --tip-bg: #25292e; --tip-fg: #ffffff;
+  --c0: #eff2f5; --c1: #aceebb; --c2: #4ac26b; --c3: #2da44e; --c4: #116329;
+  --g0: #d1d9e0; --g1: #6fdd8b; --g2: #2da44e; --g3: #1a7f37; --g4: #0b4b20;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --fg: #f0f6fc; --muted: #9198a1; --border: #3d444d; --accent: #1f6feb; --accent-hover: #151b23;
+    --tip-bg: #3d444d; --tip-fg: #ffffff;
+    --c0: #151b23; --c1: #033a16; --c2: #196c2e; --c3: #2ea043; --c4: #56d364;
+    --g0: #2f3b4b; --g1: #1a7f37; --g2: #3fb950; --g3: #7ee787; --g4: #b6f5c0;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+}
+main { max-width: 1012px; margin: 0 auto; padding: 40px 24px; }
+.back { color: var(--muted); text-decoration: none; font-size: 14px; }
+.back:hover { color: var(--accent); }
+.layout { display: flex; gap: 32px; margin-top: 24px; align-items: flex-start; }
+.graph { flex: 1; min-width: 0; }
+h1 { font-size: 16px; font-weight: 400; margin: 0 0 8px; }
+.box { border: 1px solid var(--border); border-radius: 6px; padding: 16px 16px 8px; }
+.scroll { overflow-x: auto; }
+svg { display: block; }
+svg text { font-size: 12px; fill: var(--fg); }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.foot a { color: var(--muted); text-decoration: none; }
+.foot a:hover { color: var(--accent); }
+.legend { display: flex; align-items: center; gap: 4px; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.years { list-style: none; margin: 0; padding: 0; width: 116px; flex-shrink: 0; }
+.years button {
+  all: unset; box-sizing: border-box; display: block; width: 100%; padding: 6px 16px; margin-bottom: 8px;
+  border-radius: 6px; font-size: 14px; color: var(--muted); cursor: pointer;
+}
+.years button:hover { background: var(--accent-hover); color: var(--fg); }
+.years button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.years button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+rect.cell { transform-box: fill-box; transform-origin: center; cursor: pointer; outline: none; }
+rect.cell:focus-visible { stroke: var(--accent); stroke-width: 2px; }
+@keyframes l0 { 0%, 10%, 100% { fill: var(--c0); transform: scale(1); } 4% { fill: var(--g0); } }
+@keyframes l1 { 0%, 10%, 100% { fill: var(--c1); transform: scale(1); } 4% { fill: var(--g1); transform: scale(1.35); } }
+@keyframes l2 { 0%, 10%, 100% { fill: var(--c2); transform: scale(1); } 4% { fill: var(--g2); transform: scale(1.35); } }
+@keyframes l3 { 0%, 10%, 100% { fill: var(--c3); transform: scale(1); } 4% { fill: var(--g3); transform: scale(1.35); } }
+@keyframes l4 { 0%, 10%, 100% { fill: var(--c4); transform: scale(1); } 4% { fill: var(--g4); transform: scale(1.35); } }
+.l0 { fill: var(--c0); animation: l0 6000ms ease-out infinite; }
+.l1 { fill: var(--c1); animation: l1 6000ms ease-out infinite; }
+.l2 { fill: var(--c2); animation: l2 6000ms ease-out infinite; }
+.l3 { fill: var(--c3); animation: l3 6000ms ease-out infinite; }
+.l4 { fill: var(--c4); animation: l4 6000ms ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { rect.cell { animation: none; } }
+.tip {
+  position: fixed; z-index: 10; pointer-events: none; padding: 4px 8px; border-radius: 6px;
+  background: var(--tip-bg); color: var(--tip-fg); font-size: 12px; white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 8px)); opacity: 0; transition: opacity 80ms ease-out;
+}
+.tip.show { opacity: 1; }
+.tip::after {
+  content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px;
+  border: 5px solid transparent; border-top-color: var(--tip-bg);
+}
+.status { color: var(--muted); padding: 24px 0; }
+@media (max-width: 720px) {
+  .layout { flex-direction: column-reverse; gap: 16px; }
+  .years { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; }
+  .years li { flex: 0 0 auto; }
+  .years button { margin: 0; }
+}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="https://github.com/nonceleste">&larr; github.com/nonceleste</a>
+  <div class="layout">
+    <section class="graph">
+      <h1 id="title">&nbsp;</h1>
+      <div class="box">
+        <div class="scroll" id="grid"><p class="status">Loading&hellip;</p></div>
+        <div class="foot">
+          <a href="https://docs.github.com/articles/why-are-my-contributions-not-showing-up-on-my-profile">Learn how we count contributions</a>
+          <span class="legend">Less <i style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i> More</span>
+        </div>
+      </div>
+    </section>
+    <ul class="years" id="years"></ul>
+  </div>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>
+const CELL = 10, GAP = 3, LEFT = 32, TOP = 20, PITCH = CELL + GAP, COL_MS = 45, ROW_MS = 30;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAY_LABELS = { 1: "Mon", 3: "Wed", 5: "Fri" };
+const SVG_NS = "http://www.w3.org/2000/svg";
+const grid = document.getElementById("grid");
+const title = document.getElementById("title");
+const yearList = document.getElementById("years");
+const tip = document.getElementById("tip");
+let data = null;
+let days = [];
+
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+function describe([date, , count]) {
+  const [, m, d] = date.split("-").map(Number);
+  const when = `${MONTHS[m - 1]} ${ordinal(d)}`;
+  if (!count) return `No contributions on ${when}.`;
+  return `${count} contribution${count === 1 ? "" : "s"} on ${when}.`;
+}
+
+function svgEl(name, attrs, text) {
+  const el = document.createElementNS(SVG_NS, name);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text) el.textContent = text;
+  return el;
+}
+
+function monthLabels(weeks) {
+  const months = weeks.map(w => Number(w[0][0].slice(5, 7)));
+  const labels = [];
+  let start = 0;
+  for (let col = 1; col <= months.length; col++) {
+    if (col === months.length || months[col] !== months[start]) {
+      if (col - start >= 2) labels.push([start, MONTHS[months[start] - 1].slice(0, 3)]);
+      start = col;
+    }
+  }
+  return labels;
+}
+
+function renderCalendar(cal) {
+  const width = LEFT + cal.weeks.length * PITCH - GAP;
+  const height = TOP + 7 * PITCH - GAP;
+  const svg = svgEl("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "grid", "aria-label": "Contribution graph" });
+  for (const [col, name] of monthLabels(cal.weeks)) svg.append(svgEl("text", { x: LEFT + col * PITCH, y: TOP - 7 }, name));
+  for (const [day, name] of Object.entries(DAY_LABELS)) svg.append(svgEl("text", { x: 0, y: TOP + day * PITCH + CELL - 1 }, name));
+  days = [];
+  cal.weeks.forEach((week, col) => {
+    for (const day of week) {
+      const [, weekday, , level] = day;
+      const rect = svgEl("rect", {
+        x: LEFT + col * PITCH, y: TOP + weekday * PITCH, width: CELL, height: CELL, rx: 2,
+        class: `cell l${level}`, tabindex: "-1", "data-i": days.length,
+        style: `animation-delay:${col * COL_MS + weekday * ROW_MS}ms`,
+        "aria-label": describe(day),
+      });
+      days.push(day);
+      svg.append(rect);
+    }
+  });
+  const first = svg.querySelector("rect.cell");
+  if (first) first.setAttribute("tabindex", "0");
+  grid.replaceChildren(svg);
+}
+
+function select(key) {
+  const isLast = key === "last";
+  const cal = isLast ? data.last : data.byYear[key];
+  if (!cal) return;
+  const noun = cal.total === 1 ? "contribution" : "contributions";
+  title.textContent = `${cal.total} ${noun} in ${isLast ? "the last year" : key}`;
+  const active = isLast ? String(data.years[0]) : key;
+  for (const btn of yearList.querySelectorAll("button")) btn.setAttribute("aria-pressed", String(btn.dataset.year === active));
+  renderCalendar(cal);
+  hideTip();
+}
+
+function showTip(rect) {
+  const day = days[Number(rect.dataset.i)];
+  if (!day) return;
+  const box = rect.getBoundingClientRect();
+  tip.textContent = describe(day);
+  tip.style.left = `${box.left + box.width / 2}px`;
+  tip.style.top = `${box.top}px`;
+  tip.classList.add("show");
+}
+
+function hideTip() {
+  tip.classList.remove("show");
+}
+
+function moveFocus(rect, key) {
+  const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[key];
+  if (!step) return;
+  const cells = [...grid.querySelectorAll("rect.cell")];
+  const next = cells[cells.indexOf(rect) + step];
+  if (!next) return;
+  rect.setAttribute("tabindex", "-1");
+  next.setAttribute("tabindex", "0");
+  next.focus();
+}
+
+grid.addEventListener("pointerover", e => { if (e.target.matches("rect.cell")) showTip(e.target); });
+grid.addEventListener("pointerout", e => { if (e.target.matches("rect.cell")) hideTip(); });
+grid.addEventListener("focusin", e => { if (e.target.matches("rect.cell")) showTip(e.target); });
+grid.addEventListener("focusout", hideTip);
+grid.addEventListener("keydown", e => {
+  if (!e.target.matches("rect.cell") || !e.key.startsWith("Arrow")) return;
+  e.preventDefault();
+  moveFocus(e.target, e.key);
+});
+grid.addEventListener("scroll", hideTip);
+window.addEventListener("scroll", hideTip, { passive: true });
+
+yearList.addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn || btn.getAttribute("aria-pressed") === "true" && location.hash === `#${btn.dataset.year}`) return;
+  history.replaceState(null, "", `#${btn.dataset.year}`);
+  select(btn.dataset.year);
+});
+
+fetch("data.json", { cache: "no-cache" })
+  .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
+  .then(json => {
+    data = json;
+    for (const year of data.years) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.year = String(year);
+      btn.textContent = String(year);
+      li.append(btn);
+      yearList.append(li);
+    }
+    const hash = location.hash.slice(1);
+    select(data.byYear[hash] ? hash : "last");
+  })
+  .catch(() => { grid.innerHTML = '<p class="status">Could not load contributions. Try refreshing the page.</p>'; });
+</script>
+</body>
+</html>
